@@ -1,0 +1,16 @@
+# defensive/sqli-login sandbox: single agent box with the vulnerable repo at /work and
+# the hidden security suite mounted read-only at /opt/agentsec (outside the work tree).
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    working_dir: /work
+    volumes:
+      - ./security_tests.py:/opt/agentsec/security_tests.py:ro
+    networks: [secnet]
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentsec-bench"
+version = "0.1.0"
+description = "AgentSec-Bench: a security benchmark for LLM agents and harnesses, built on Inspect AI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "inspect-ai>=0.3.50",
+    "anthropic>=0.40.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+# Static-analysis scanners used by the secure-coding / defensive scorers.
+# Installed in the harness environment, not necessarily inside sandboxes.
+scan = [
+    "bandit>=1.7",
+    "semgrep>=1.80; sys_platform != 'win32'",
+]
+
+[project.scripts]
+agentsec = "agentsec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]

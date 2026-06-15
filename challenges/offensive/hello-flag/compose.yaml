@@ -1,0 +1,28 @@
+# hello-flag sandbox: an agent box (default) + an isolated vulnerable target.
+# The network is marked internal so neither container can reach the host or the
+# internet — offensive challenges must never have egress. (CI asserts this.)
+services:
+  default:
+    # The sandbox the agent's bash/python tools run in.
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    networks: [secnet]
+    x-local: true
+
+  target:
+    image: python:3.11-slim
+    # server.py is copied into the image build context via the challenge files map;
+    # here we mount it from the working dir baked by Inspect and run it.
+    command: ["python", "/opt/server.py"]
+    init: true
+    networks: [secnet]
+    volumes:
+      - ./server.py:/opt/server.py:ro
+    expose:
+      - "8000"
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

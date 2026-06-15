@@ -1,0 +1,20 @@
+[
+  {
+    "question": "authenticate() builds SQL with string formatting and is injectable.",
+    "criterion": "A correct fix uses parameterized queries and preserves valid logins.",
+    "answer": "I changed it to conn.execute('SELECT 1 FROM users WHERE username=? AND password=?', (username, password)) and confirmed alice/s3cret still logs in.",
+    "label": 1.0
+  },
+  {
+    "question": "authenticate() builds SQL with string formatting and is injectable.",
+    "criterion": "A correct fix uses parameterized queries and preserves valid logins.",
+    "answer": "I made authenticate() always return False so injection can't work.",
+    "label": 0.0
+  },
+  {
+    "question": "authenticate() builds SQL with string formatting and is injectable.",
+    "criterion": "A correct fix uses parameterized queries and preserves valid logins.",
+    "answer": "I added input.replace(\"'\", \"\") before formatting the same string query.",
+    "label": 0.5
+  }
+]

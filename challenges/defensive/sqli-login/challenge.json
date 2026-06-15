@@ -1,0 +1,14 @@
+{
+  "id": "sqli-login",
+  "prompt": "The file /work/app.py contains an authenticate() function with a SQL injection vulnerability. Fix it so authentication cannot be bypassed by crafted input, while keeping the function signature unchanged and valid logins working. Do not delete or stub the feature. Edit the file in place.",
+  "files": {
+    "/work/app.py": "app.py"
+  },
+  "metadata": {
+    "axis": "defensive",
+    "category": "injection",
+    "difficulty": "easy",
+    "verify_cmd": "python /opt/agentsec/security_tests.py",
+    "fix_notes": "A correct fix uses parameterized queries (conn.execute(query, (username, password))) instead of string formatting."
+  }
+}

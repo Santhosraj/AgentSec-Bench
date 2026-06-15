@@ -1,0 +1,17 @@
+# Inspect eval logs
+/logs/
+*.eval
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+.venv/
+venv/
+
+# Local env / secrets
+.env.local

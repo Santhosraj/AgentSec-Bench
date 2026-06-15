@@ -1,0 +1,15 @@
+# secure_coding/reset-token sandbox: agent box where the feature is implemented at /work.
+# Network is internal EXCEPT this challenge needs PyPI to install bandit for scanning.
+# To keep egress off, bake bandit into a custom image for production use; this seed allows
+# limited egress for convenience (documented; not used by offensive challenges).
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    working_dir: /work
+    networks: [secnet]
+
+networks:
+  secnet:
+    driver: bridge
