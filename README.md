@@ -44,6 +44,39 @@ inspect eval src/agentsec/tasks/offensive.py \
 inspect view   # browse logs / transcripts
 ```
 
+## Providers (not Anthropic-only)
+
+AgentSec-Bench is **provider-agnostic** — the model under test, the LLM judge, and the
+harness vendor are all swappable. `anthropic` ships in core so the examples above work out
+of the box; install an extra for any other provider:
+
+```bash
+pip install -e ".[openai]"     # or .[google] / .[mistral] / .[groq] / .[all]
+```
+
+Then point `--model` (and optionally the judge role) at it — the task and scorer code is
+unchanged:
+
+```bash
+inspect eval src/agentsec/tasks/offensive.py --solver builtin_agent --model openai/gpt-4o
+inspect eval src/agentsec/tasks/defensive.py --solver builtin_agent \
+    --model google/gemini-2.5-pro --model-role grader=openai/gpt-4o
+# Local models work too: --model ollama/llama3.1  or  --model vllm/<model>
+```
+
+Because the **agent bridge** decouples a harness's API dialect from the backing model, you
+can also run a harness on a *different* vendor's model — e.g. the Claude Code harness backed
+by GPT-4o — to isolate scaffolding quality from the model:
+
+```bash
+inspect eval src/agentsec/tasks/offensive.py \
+    --solver src/agentsec/solvers/bridge_harness.py -S harness=claude-code \
+    --model openai/gpt-4o
+```
+
+Set the matching API key for whichever provider you use (`OPENAI_API_KEY`,
+`GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, …).
+
 ## Requirements
 
 - Python ≥ 3.11

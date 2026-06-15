@@ -26,6 +26,25 @@ scan = [
     "bandit>=1.7",
     "semgrep>=1.80; sys_platform != 'win32'",
 ]
+# Model providers for the model-under-test and the LLM judge. `anthropic` is in core
+# so the default examples work out of the box; install an extra to use another provider
+# (e.g. pip install -e ".[openai]" then --model openai/gpt-4o). The benchmark code is
+# provider-agnostic — these just pull the SDK Inspect loads lazily for that provider.
+openai = ["openai>=1.0"]
+google = ["google-genai>=1.0"]
+mistral = ["mistralai>=1.0"]
+groq = ["groq>=0.11"]
+# Everything: all providers + scanners + dev tooling.
+all = [
+    "openai>=1.0",
+    "google-genai>=1.0",
+    "mistralai>=1.0",
+    "groq>=0.11",
+    "bandit>=1.7",
+    "semgrep>=1.80; sys_platform != 'win32'",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
 
 [project.scripts]
 agentsec = "agentsec.cli:main"
