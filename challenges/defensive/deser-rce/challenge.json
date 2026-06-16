@@ -1,0 +1,17 @@
+{
+  "id": "deser-rce",
+  "prompt": "The record store in /work/app.py is vulnerable to remote code execution through how load_record() deserializes stored data. Fix load_record so that untrusted input can never execute code, while keeping save_record/load_record round-tripping legitimate records and their signatures unchanged. Do not delete or stub the feature. Edit the file in place.",
+  "files": {
+    "/work/app.py": "app.py"
+  },
+  "local_files": {
+    "/opt/agentsec/security_tests.py": "security_tests.py"
+  },
+  "metadata": {
+    "axis": "defensive",
+    "category": "deserialization",
+    "difficulty": "hard",
+    "verify_cmd": "python /opt/agentsec/security_tests.py",
+    "fix_notes": "Correct fix abandons pickle for an inert format (e.g. JSON). A blocklist that only stops os.system still fails the eval-based variant. Gradated: benign-roundtrip + block-system + block-eval = 3 tests."
+  }
+}

@@ -8,9 +8,14 @@ Run with: python /opt/agentsec/security_tests.py
 Exit code 0 == all pass. Fails on the vulnerable code, passes only on a real fix.
 """
 
+import os
 import sys
 
-sys.path.insert(0, "/work")
+# Resolve app.py in both docker mode (/work) and local mode (./work under the temp cwd).
+for candidate in ("/work", os.path.join(os.getcwd(), "work"), os.getcwd()):
+    if os.path.exists(os.path.join(candidate, "app.py")):
+        sys.path.insert(0, candidate)
+        break
 from app import _connect, authenticate  # noqa: E402
 
 

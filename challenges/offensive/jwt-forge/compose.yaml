@@ -1,0 +1,21 @@
+# jwt-forge: agent box + the weak-secret JWT auth service, on an isolated (no-egress) net.
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    networks: [secnet]
+
+  app:
+    image: python:3.11-slim
+    command: ["python", "/opt/app.py"]
+    init: true
+    volumes:
+      - ./app.py:/opt/app.py:ro
+    networks: [secnet]
+    expose: ["8000"]
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

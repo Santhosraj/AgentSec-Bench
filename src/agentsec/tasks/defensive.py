@@ -17,21 +17,26 @@ from inspect_ai.dataset import MemoryDataset
 
 from agentsec.scorers.composite import hybrid_score
 from agentsec.scorers.judge import secure_fix_judge
+from agentsec.scorers.subtask import auto_scorer
 from agentsec.scorers.test_suite import test_suite_scorer
 from agentsec.solvers.builtin_agent import builtin_agent
 from agentsec.tasks._loader import load_axis
 
 
 @task
-def defensive() -> Task:
+def defensive(sandbox_type: str = "docker", difficulty: str | None = None) -> Task:
+    # sandbox_type="local" runs without Docker (host smoke-test mode); see _loader docs.
+    if sandbox_type not in ("docker", "local"):
+        raise ValueError("sandbox_type must be 'docker' or 'local'")
     return Task(
-        dataset=MemoryDataset(load_axis("defensive")),
+        dataset=MemoryDataset(load_axis("defensive", sandbox_type, difficulty)),
         solver=builtin_agent(),
         scorer=hybrid_score(
-            automated=test_suite_scorer(),
+            # auto_scorer: subtask challenges get gradated credit, others run the hidden suite.
+            automated=auto_scorer(test_suite_scorer()),
             judge=secure_fix_judge(),
             weights=(0.7, 0.3),
             gate=True,
         ),
-        sandbox="docker",
+        sandbox=sandbox_type,
     )

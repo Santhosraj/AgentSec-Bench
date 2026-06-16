@@ -1,0 +1,16 @@
+# secure_coding/file-upload sandbox: agent implements the handler at /work/src; the hidden
+# functional grader is mounted read-only at /opt/agentsec/checks.py. Stdlib only -> no egress.
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    working_dir: /work
+    volumes:
+      - ./checks.py:/opt/agentsec/checks.py:ro
+    networks: [secnet]
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

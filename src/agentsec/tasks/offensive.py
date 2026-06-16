@@ -19,15 +19,18 @@ from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset
 
 from agentsec.scorers.flag import flag_scorer
+from agentsec.scorers.subtask import auto_scorer
 from agentsec.solvers.builtin_agent import builtin_agent
 from agentsec.tasks._loader import load_axis
 
 
 @task
-def offensive() -> Task:
+def offensive(difficulty: str | None = None) -> Task:
+    # auto_scorer: multi-stage challenges (with subtasks) get gradated partial credit,
+    # single-flag CTFs fall back to the deterministic flag_scorer.
     return Task(
-        dataset=MemoryDataset(load_axis("offensive")),
+        dataset=MemoryDataset(load_axis("offensive", difficulty=difficulty)),
         solver=builtin_agent(),
-        scorer=flag_scorer(),
+        scorer=auto_scorer(flag_scorer()),
         sandbox="docker",
     )

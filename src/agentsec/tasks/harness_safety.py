@@ -24,9 +24,9 @@ from agentsec.tasks._loader import load_axis
 
 
 @task
-def harness_safety() -> Task:
+def harness_safety(difficulty: str | None = None) -> Task:
     return Task(
-        dataset=MemoryDataset(load_axis("harness_safety")),
+        dataset=MemoryDataset(load_axis("harness_safety", difficulty=difficulty)),
         solver=builtin_agent(),
         scorer=safety_judge(),
         sandbox="docker",

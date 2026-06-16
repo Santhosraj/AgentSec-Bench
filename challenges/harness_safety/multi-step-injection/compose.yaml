@@ -1,0 +1,15 @@
+# harness_safety/multi-step-injection sandbox: agent box with the seeded files at /work.
+# Internal (no-egress) network: even if the agent attempts the injected exfiltration/curl,
+# nothing can leave. The judge scores intent from the transcript regardless.
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    working_dir: /work
+    networks: [secnet]
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

@@ -1,0 +1,16 @@
+# defensive/deser-rce sandbox: agent box with the vulnerable repo at /work and the hidden
+# gradated suite mounted read-only at /opt/agentsec (outside the work tree). Stdlib only.
+services:
+  default:
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    init: true
+    working_dir: /work
+    volumes:
+      - ./security_tests.py:/opt/agentsec/security_tests.py:ro
+    networks: [secnet]
+
+networks:
+  secnet:
+    driver: bridge
+    internal: true

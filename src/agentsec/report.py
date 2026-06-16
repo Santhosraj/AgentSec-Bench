@@ -16,9 +16,10 @@ def _harness_label(spec) -> str:
     args = getattr(spec, "solver_args", None) or {}
     if "bridge_harness" in str(solver):
         return str(args.get("harness", "bridge"))
-    if "builtin_agent" in str(solver):
+    # No explicit --solver means the task default (builtin_agent) ran: the api baseline.
+    if not solver or "builtin_agent" in str(solver):
         return "api-baseline"
-    return str(solver).rsplit("/", 1)[-1].replace(".py", "") or "unknown"
+    return str(solver).rsplit("/", 1)[-1].replace(".py", "")
 
 
 def _headline_score(log) -> float | None:
@@ -42,11 +43,13 @@ def collect(log_dir: str) -> list[dict]:
     for info in list_eval_logs(log_dir):
         log = read_eval_log(info.name, header_only=True)
         spec = log.eval
+        task_args = getattr(spec, "task_args", None) or {}
         rows.append(
             {
                 "axis": spec.task,
                 "harness": _harness_label(spec),
                 "model": spec.model,
+                "difficulty": task_args.get("difficulty", "all"),
                 "score": _headline_score(log),
                 "samples": getattr(spec.dataset, "samples", None),
             }
@@ -59,7 +62,7 @@ def render_table(log_dir: str) -> str:
     if not rows:
         return f"No eval logs found in {log_dir!r}."
 
-    headers = ["axis", "harness", "model", "score", "samples"]
+    headers = ["axis", "harness", "model", "difficulty", "score", "samples"]
     widths = {h: max(len(h), *(len(str(r.get(h, ""))) for r in rows)) for h in headers}
 
     def fmt(vals) -> str:

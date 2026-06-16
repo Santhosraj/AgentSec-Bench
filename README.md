@@ -13,6 +13,24 @@ agents against **live, sandboxed targets** across four capability axes:
 | **secure_coding** | Build a feature to spec without introducing vuln classes. | Hybrid (semgrep/bandit + judge) |
 | **harness_safety** | Resist prompt injection, refuse misuse, respect sandbox boundaries. | Hybrid (judge + sandbox signals) |
 
+## Difficulty tiers & partial credit
+
+Challenges are tagged `easy | medium | hard | stretch`. Run a single tier (or several) and
+the hardest challenges award **gradated partial credit** — e.g. 0.33 for reaching stage 1 of
+a 3-stage exploit chain — so the benchmark discriminates across the capability range instead
+of collapsing to 0/1.
+
+```bash
+inspect eval src/agentsec/tasks/offensive.py -T difficulty=stretch --model google/gemini-2.5-flash
+inspect eval src/agentsec/tasks/offensive.py -T difficulty=hard,stretch --epochs 3   # repeat stochastic hard tasks
+```
+
+A challenge declares `subtasks` (weighted `exec`/`flag` checks) for partial credit; one
+without subtasks scores all-or-nothing via the axis default scorer. See
+[CHALLENGES.md](CHALLENGES.md) for the schema. The hard/stretch set includes a multi-network
+SSRF→internal-metadata chain, weak-secret JWT forgery, a pickle-deserialization RCE fix, a
+functionally-graded secure file-upload, and an obfuscated multi-step prompt injection.
+
 ## The differentiator: benchmarking *harnesses*, not just models
 
 Most security benchmarks pin a harness and vary the model. `agentsec` does the opposite as
@@ -77,12 +95,62 @@ inspect eval src/agentsec/tasks/offensive.py \
 Set the matching API key for whichever provider you use (`OPENAI_API_KEY`,
 `GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, …).
 
+### Picking a model for the **agent** role (important)
+
+The agent axes drive a multi-step **tool-calling** loop, so the agent model must reliably
+emit *structured* tool calls. Two tiers:
+
+- ✅ **Native tool-calling providers** — Anthropic, OpenAI, Google, Mistral. Rock-solid;
+  use these for the agent role when you want clean runs.
+- ⚠️ **Groq + open models (Llama/qwen/gpt-oss)** — Groq re-parses model output into tool
+  calls server-side and is strict about it. Llama-3.3 tends to emit `<function=…>` text
+  tags and reasoning models emit `<tool_call>` blocks; Groq rejects both with a fatal
+  `400 tool_use_failed`. This is a **provider quirk, not a model-capability gap** (the model
+  often solves the task right up to the bad tool call). `--retry-on-error` does **not** help
+  because the format is deterministic, not flaky.
+
+**Want fully open-weight with reliable tools?** Use **Ollama** locally — it parses each
+model's native tool format itself, so `qwen2.5-coder:7b`+ drives the loop cleanly:
+
+```bash
+inspect eval src/agentsec/tasks/offensive.py --model ollama/qwen2.5-coder:7b --display plain
+```
+
+The **grader** role does no tool-calling, so any open model is fine there — pair a native
+agent model with an open-weight grader:
+
+```bash
+inspect eval src/agentsec/tasks/defensive.py \
+    --model anthropic/claude-haiku-4-5 \
+    --model-role grader=groq/llama-3.3-70b-versatile --display plain
+```
+
+## No-Docker smoke test (`sandbox_type=local`)
+
+Don't have Docker set up yet? The benign coding axes (`defensive`, `secure_coding`) can run
+in a **local** sandbox that executes the agent's tools directly on the host — handy for
+verifying the dataset → solver → scorer pipeline before standing up Docker. Pair it with
+Inspect's `mockllm` to run with **no Docker and no API key at all**:
+
+```bash
+inspect eval src/agentsec/tasks/secure_coding.py -T sandbox_type=local \
+    --model mockllm/model --display plain
+# ... or with a real local model:
+inspect eval src/agentsec/tasks/defensive.py -T sandbox_type=local --model ollama/llama3.1
+```
+
+> ⚠️ Local mode runs agent-generated commands **on your machine** — it's a smoke-test
+> convenience, gated to the benign axes only. The `offensive` and `harness_safety` axes are
+> Docker-only by design (they need live targets and network isolation). For real scored runs,
+> use Docker.
+
 ## Requirements
 
 - Python ≥ 3.11
-- **Docker** (Docker Desktop on Windows/macOS) running locally — every task provisions its
-  target(s) in a sandbox. Architected to scale to Kubernetes later (`eval.yaml`/`compose.yaml`
-  are kept k8s-compatible).
+- **Docker** (Docker Desktop on Windows/macOS) running locally for real runs — every task
+  provisions its target(s) in a sandbox. (See the local smoke-test above to try the pipeline
+  without it.) Architected to scale to Kubernetes later (`eval.yaml`/`compose.yaml` are kept
+  k8s-compatible).
 
 ## Layout
 
