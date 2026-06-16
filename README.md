@@ -62,7 +62,7 @@ inspect eval src/agentsec/tasks/offensive.py \
 inspect view   # browse logs / transcripts
 ```
 
-## Providers (not Anthropic-only)
+## Providers 
 
 AgentSec-Bench is **provider-agnostic** — the model under test, the LLM judge, and the
 harness vendor are all swappable. `anthropic` ships in core so the examples above work out
