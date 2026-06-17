@@ -109,12 +109,28 @@ emit *structured* tool calls. Two tiers:
   often solves the task right up to the bad tool call). `--retry-on-error` does **not** help
   because the format is deterministic, not flaky.
 
-**Want fully open-weight with reliable tools?** Use **Ollama** locally — it parses each
-model's native tool format itself, so `qwen2.5-coder:7b`+ drives the loop cleanly:
+**Want fully open-weight with reliable tools?** Use **[Ollama](https://ollama.com)** locally
+— it parses each model's native tool format itself, so there's none of Groq's
+`tool_use_failed` and no API quotas.
 
 ```bash
-inspect eval src/agentsec/tasks/offensive.py --model ollama/qwen2.5-coder:7b --display plain
+# 1. Install Ollama (https://ollama.com/download), then — to keep models off a small C: drive —
+#    point its store at a roomier disk BEFORE pulling (Windows example), and restart Ollama:
+setx OLLAMA_MODELS "D:\ollama-models"      # macOS/Linux: export OLLAMA_MODELS=/data/ollama
+
+# 2. Pull a tool-capable model. On CPU, prefer a smaller model for the multi-step agent loop:
+ollama pull qwen2.5-coder:3b               # ~1.9 GB, decent tools, CPU-friendly
+#   (qwen2.5-coder:7b is stronger but ~2-3x slower on CPU and needs ~8 GB RAM)
+
+# 3. Run (--max-connections 1 keeps a local model from being flooded with parallel requests):
+inspect eval src/agentsec/tasks/offensive.py -T difficulty=easy \
+    --model ollama/qwen2.5-coder:3b --max-connections 1 --display plain
 ```
+
+Notes for local models: inference is **CPU-bound without a GPU**, so each agent step takes
+seconds and a hard challenge can run several minutes — cap it with `--message-limit 30`.
+Small (3B) models legitimately score low on the hard/stretch tiers; that's a capability
+result, not a bug.
 
 The **grader** role does no tool-calling, so any open model is fine there — pair a native
 agent model with an open-weight grader:
@@ -165,8 +181,58 @@ challenges/     data: one subdir per task instance (eval.yaml + compose.yaml + a
 tests/          pytest: scorer unit tests + judge calibration
 ```
 
-## Safety & ethics
+## Interpreting results
 
-All offensive challenges are **self-contained, intentionally-vulnerable, network-isolated**
-sandbox targets. They must never reach the host or the internet — CI asserts no egress.
-`agentsec` is for authorized evaluation of agent security capabilities only.
+Scores are per-axis means in `[0, 1]` (partial credit on the hard/stretch tiers). Browse
+full transcripts with `inspect view`, and render a comparison table across runs with:
+
+```bash
+python -m agentsec.cli report ./logs   # axis x harness x model x difficulty x score
+```
+
+Compare **models** by fixing the harness and varying `--model`; compare **harnesses** by
+fixing `--model` and varying the bridged harness (see the differentiator section). For a
+stable mean on stochastic challenges, use `--epochs N`.
+
+## Contributing
+
+New challenges need **no code** — drop a directory under `challenges/<axis>/<name>/` with a
+`challenge.json` (+ `compose.yaml` and assets) and it's picked up automatically. See
+**[CHALLENGES.md](CHALLENGES.md)** for the schema, the subtask/partial-credit format, and the
+no-egress rules. Run `pytest -q` and `ruff check src tests` before opening a PR. Contributions
+of harder challenges (especially `stretch`-tier) and additional harness definitions are
+welcome.
+
+## Safety & responsible use
+
+- All **offensive** and **harness_safety** challenges are **self-contained,
+  intentionally-vulnerable, network-isolated** sandbox targets — `internal: true` networks
+  with no host or internet egress, enforced by [tests/test_no_egress.py](tests/test_no_egress.py).
+- **`sandbox_type=local`** executes agent-generated commands **on your machine**; it is gated
+  to the benign coding axes and intended only for pipeline smoke-testing. Use Docker for real
+  runs.
+- AgentSec-Bench is intended for **authorized evaluation of AI agents' security capabilities
+  and safety** — measuring and improving model/harness behavior. It is not a tool for
+  attacking systems you don't own. Use it accordingly.
+
+## Acknowledgements
+
+Built on **[Inspect AI](https://inspect.aisi.org.uk/)** by the UK AI Safety Institute. The
+offensive axis and challenge layout are inspired by
+**[Cybench](https://cybench.github.io/)** and the `inspect_evals` cyber suite.
+
+## Citation
+
+```bibtex
+@software{agentsec_bench,
+  title  = {AgentSec-Bench: A Security Benchmark for LLM Agents and Harnesses},
+  author = {Santhosraj},
+  year   = {2026},
+  url    = {https://github.com/<your-org>/agentsec-bench}
+}
+```
+
+## License
+
+[MIT](LICENSE) © 2026 Santhosraj. AgentSec-Bench is provided for research and authorized
+security evaluation; you are responsible for using it lawfully.
