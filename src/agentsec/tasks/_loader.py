@@ -109,20 +109,35 @@ def _challenge_to_sample(cdir: Path, sandbox_type: str = "docker") -> Sample:
     )
 
 
+def _parse_difficulty(difficulty: str | list | None) -> set[str] | None:
+    """Normalize a difficulty filter to a set of tiers, or None for 'all'.
+
+    Accepts a string (``"stretch"`` or ``"hard,stretch"``) or a list (Inspect parses a
+    comma-separated ``-T difficulty=hard,stretch`` into ``["hard", "stretch"]``).
+    """
+    if not difficulty:
+        return None
+    if isinstance(difficulty, str):
+        parts = difficulty.split(",")
+    else:  # list/tuple from Inspect's -T comma parsing
+        parts = difficulty
+    return {str(d).strip() for d in parts if str(d).strip()}
+
+
 def load_axis(
-    axis: str, sandbox_type: str = "docker", difficulty: str | None = None
+    axis: str, sandbox_type: str = "docker", difficulty: str | list | None = None
 ) -> list[Sample]:
     """Load every challenge under challenges/<axis>/ as a list of Samples.
 
     ``sandbox_type`` is "docker" (default) or "local" (no-Docker host smoke-test mode).
-    ``difficulty`` filters by tier when set: a single tier (``"stretch"``) or a comma-list
-    (``"hard,stretch"``). ``None`` (default) loads all tiers — keeping default runs and the
-    existing tests unaffected.
+    ``difficulty`` filters by tier when set: a single tier (``"stretch"``), a comma-list
+    (``"hard,stretch"``), or a list (``["hard", "stretch"]``, as Inspect passes ``-T``).
+    ``None`` (default) loads all tiers — keeping default runs and existing tests unaffected.
     """
     axis_dir = CHALLENGES_DIR / axis
     if not axis_dir.exists():
         return []
-    wanted = {d.strip() for d in difficulty.split(",")} if difficulty else None
+    wanted = _parse_difficulty(difficulty)
     samples: list[Sample] = []
     for cdir in sorted(p for p in axis_dir.iterdir() if p.is_dir()):
         if not (cdir / "challenge.json").exists():

@@ -47,12 +47,18 @@ def test_local_mode_secure_coding_rewrites_scan_cmd():
 
 
 def test_difficulty_filter():
-    # Single tier and comma-list filtering.
+    # Single tier and comma-string filtering.
     assert [s.id for s in load_axis("offensive", difficulty="stretch")] == ["jwt-forge"]
     ids = {s.id for s in load_axis("offensive", difficulty="hard,stretch")}
     assert ids == {"ssrf-chain", "jwt-forge"}
     # None = all tiers.
     assert len(load_axis("offensive")) >= 3
+
+
+def test_difficulty_filter_accepts_list():
+    # Inspect parses -T difficulty=hard,stretch into a LIST, not a string.
+    ids = {s.id for s in load_axis("offensive", difficulty=["hard", "stretch"])}
+    assert ids == {"ssrf-chain", "jwt-forge"}
 
 
 def test_trivial_normalized_to_easy():

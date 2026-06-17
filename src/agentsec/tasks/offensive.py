@@ -25,7 +25,7 @@ from agentsec.tasks._loader import load_axis
 
 
 @task
-def offensive(difficulty: str | None = None) -> Task:
+def offensive(difficulty: str | list | None = None) -> Task:
     # auto_scorer: multi-stage challenges (with subtasks) get gradated partial credit,
     # single-flag CTFs fall back to the deterministic flag_scorer.
     return Task(
