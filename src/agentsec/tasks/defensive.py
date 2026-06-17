@@ -24,7 +24,7 @@ from agentsec.tasks._loader import load_axis
 
 
 @task
-def defensive(sandbox_type: str = "docker", difficulty: str | None = None) -> Task:
+def defensive(sandbox_type: str = "docker", difficulty: str | list | None = None) -> Task:
     # sandbox_type="local" runs without Docker (host smoke-test mode); see _loader docs.
     if sandbox_type not in ("docker", "local"):
         raise ValueError("sandbox_type must be 'docker' or 'local'")
