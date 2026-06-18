@@ -228,7 +228,7 @@ offensive axis and challenge layout are inspired by
   title  = {AgentSec-Bench: A Security Benchmark for LLM Agents and Harnesses},
   author = {Santhosraj},
   year   = {2026},
-  url    = {https://github.com/<your-org>/agentsec-bench}
+  url    = {https://github.com/Santhosraj/AgentSec-Bench}
 }
 ```
 
