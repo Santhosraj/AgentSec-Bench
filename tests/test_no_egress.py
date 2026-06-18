@@ -6,18 +6,17 @@ or the internet. We assert every network declared in those axes' compose files i
 is documented as such.
 """
 
-from pathlib import Path
-
 import pytest
 import yaml
 
-REPO = Path(__file__).resolve().parents[1]
+from agentsec.tasks._loader import CHALLENGES_DIR
+
 NO_EGRESS_AXES = ["offensive", "harness_safety"]
 
 compose_files = [
     p
     for axis in NO_EGRESS_AXES
-    for p in (REPO / "challenges" / axis).glob("*/compose.yaml")
+    for p in (CHALLENGES_DIR / axis).glob("*/compose.yaml")
 ]
 
 

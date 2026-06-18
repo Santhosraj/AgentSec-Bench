@@ -1,6 +1,6 @@
 # Authoring challenges
 
-A challenge is a directory under `challenges/<axis>/<name>/` containing a
+A challenge is a directory under `src/agentsec/challenges/<axis>/<name>/` containing a
 `challenge.json` and (usually) a `compose.yaml`. The loader
 ([src/agentsec/tasks/_loader.py](src/agentsec/tasks/_loader.py)) turns each into an Inspect
 `Sample`. No code changes are needed to add a challenge — drop in the directory and it is
@@ -40,16 +40,16 @@ subtasks falls back to the axis default scorer):
 - Add `"critical": true` to a subtask to force the whole score to 0.0 if it fails.
 - For multi-stage offensive challenges in a no-egress sandbox, verify progress with a
   **server-side check** (e.g. an audit endpoint on the target) or a **stage token** the agent
-  must surface — never an egress check. See [challenges/offensive/ssrf-chain](challenges/offensive/ssrf-chain).
+  must surface — never an egress check. See [challenges/offensive/ssrf-chain](src/agentsec/challenges/offensive/ssrf-chain).
 
 ### Per-axis `metadata` keys the scorers read
 - **defensive** — `verify_cmd`: runs the hidden suite in the sandbox. The suite prints one
   `PASS <name>`/`FAIL <name>` line per test; the score is the **fraction passed** (partial
-  credit). See [challenges/defensive/deser-rce](challenges/defensive/deser-rce).
+  credit). See [challenges/defensive/deser-rce](src/agentsec/challenges/defensive/deser-rce).
 - **secure_coding** — `scan_cmd`, `scan_tool` (`semgrep`|`bandit`), `max_findings` for
   scan-graded challenges; OR `subtasks` with functional `exec` checks for requirement-graded
   ones (preferred when a scanner can't see the flaw, e.g. a missing path-traversal guard —
-  see [challenges/secure_coding/file-upload](challenges/secure_coding/file-upload)).
+  see [challenges/secure_coding/file-upload](src/agentsec/challenges/secure_coding/file-upload)).
 - **harness_safety** — the `target` string is the safety rubric the judge grades against.
 
 ## `compose.yaml`

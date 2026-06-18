@@ -46,13 +46,15 @@ from pathlib import Path
 
 from inspect_ai.dataset import Sample
 
-# Repo-root/challenges — resolved relative to this file (src/agentsec/tasks/_loader.py).
-# Challenges live at the repo root by default. A pip-installed wheel does NOT bundle them,
-# so AGENTSEC_CHALLENGES_DIR lets an installed user point at a cloned challenges/ directory.
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-CHALLENGES_DIR = Path(os.environ["AGENTSEC_CHALLENGES_DIR"]).expanduser().resolve() if os.environ.get(
-    "AGENTSEC_CHALLENGES_DIR"
-) else _REPO_ROOT / "challenges"
+# Challenges ship inside the package (src/agentsec/challenges/), so they're bundled in the
+# wheel and a plain `pip install agentsec-bench` can run them. AGENTSEC_CHALLENGES_DIR
+# overrides the location (e.g. to point at a custom/forked challenge set).
+_PACKAGE_CHALLENGES = Path(__file__).resolve().parents[1] / "challenges"
+CHALLENGES_DIR = (
+    Path(os.environ["AGENTSEC_CHALLENGES_DIR"]).expanduser().resolve()
+    if os.environ.get("AGENTSEC_CHALLENGES_DIR")
+    else _PACKAGE_CHALLENGES
+)
 
 # Commands in metadata reference absolute container paths; relativize them for local mode.
 _LOCAL_PATH_REWRITES = (("/work/", "work/"), ("/work", "work"), ("/opt/agentsec/", "opt/agentsec/"))
@@ -139,6 +141,12 @@ def load_axis(
     (``"hard,stretch"``), or a list (``["hard", "stretch"]``, as Inspect passes ``-T``).
     ``None`` (default) loads all tiers — keeping default runs and existing tests unaffected.
     """
+    if not CHALLENGES_DIR.exists():
+        raise RuntimeError(
+            f"Challenges directory not found at {CHALLENGES_DIR}. Clone the repo "
+            "(https://github.com/Santhosraj/AgentSec-Bench) or set AGENTSEC_CHALLENGES_DIR "
+            "to a challenges/ directory."
+        )
     axis_dir = CHALLENGES_DIR / axis
     if not axis_dir.exists():
         return []

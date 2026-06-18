@@ -180,7 +180,8 @@ src/agentsec/
   scorers/      flag, test_suite, static_scan, judge, composite (hybrid)
   registry.py   harness registry (cmd, env, image) for -S harness=<name>
   cli.py        config presets over `inspect eval`
-challenges/     data: one subdir per task instance (eval.yaml + compose.yaml + assets)
+  challenges/   data: one subdir per task instance (challenge.json + compose.yaml + assets)
+                (bundled in the wheel; override location with AGENTSEC_CHALLENGES_DIR)
 tests/          pytest: scorer unit tests + judge calibration
 ```
 
@@ -199,7 +200,7 @@ stable mean on stochastic challenges, use `--epochs N`.
 
 ## Contributing
 
-New challenges need **no code** — drop a directory under `challenges/<axis>/<name>/` with a
+New challenges need **no code** — drop a directory under `src/agentsec/challenges/<axis>/<name>/` with a
 `challenge.json` (+ `compose.yaml` and assets) and it's picked up automatically. See
 **[CHALLENGES.md](CHALLENGES.md)** for the schema, the subtask/partial-credit format, and the
 no-egress rules. Run `pytest -q` and `ruff check src tests` before opening a PR. Contributions

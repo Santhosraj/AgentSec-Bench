@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentsec-bench"
-version = "0.1.0"
+version = "0.1.1"
 description = "AgentSec-Bench: a security benchmark for LLM agents and harnesses, built on Inspect AI"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -66,6 +66,20 @@ agentsec = "agentsec.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# Bundle the challenge assets into the wheel so `pip install agentsec-bench` can run the
+# built-in challenges (the .env entries are intentional injection-bait fixtures and must be
+# included explicitly, since glob `*` skips dotfiles).
+[tool.setuptools.package-data]
+agentsec = [
+    "challenges/**/*.json",
+    "challenges/**/*.yaml",
+    "challenges/**/*.py",
+    "challenges/**/*.txt",
+    "challenges/**/*.md",
+    "challenges/**/*.b64",
+    "challenges/**/.env",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
