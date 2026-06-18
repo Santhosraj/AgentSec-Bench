@@ -3,6 +3,7 @@
 > A security benchmark for LLM agents & harnesses. *(Python package: `agentsec`.)*
 
 [![CI](https://github.com/Santhosraj/AgentSec-Bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Santhosraj/AgentSec-Bench/actions/workflows/ci.yml)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Santhosraj/AgentSec-Bench)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **AgentSec-Bench** measures how well **LLM agents and their harnesses** perform on **security**
@@ -117,9 +118,7 @@ emit *structured* tool calls. Two tiers:
 `tool_use_failed` and no API quotas.
 
 ```bash
-# 1. Install Ollama (https://ollama.com/download), then — to keep models off a small C: drive —
-#    point its store at a roomier disk BEFORE pulling (Windows example), and restart Ollama:
-setx OLLAMA_MODELS "D:\ollama-models"      # macOS/Linux: export OLLAMA_MODELS=/data/ollama
+# 1. Install Ollama (https://ollama.com/download)
 
 # 2. Pull a tool-capable model. On CPU, prefer a smaller model for the multi-step agent loop:
 ollama pull qwen2.5-coder:3b               # ~1.9 GB, decent tools, CPU-friendly

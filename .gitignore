@@ -12,6 +12,10 @@ build/
 dist/
 .venv/
 venv/
+# Local virtualenvs created in the repo dir (must never be committed)
+agent-sec-bench/
+*-venv/
+env/
 
 # Local env / secrets
 .env.local
