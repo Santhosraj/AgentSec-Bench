@@ -37,6 +37,8 @@ def _run(args: argparse.Namespace) -> int:
                 print(f"Unknown harness: {args.harness}", file=sys.stderr)
                 return 2
             cmd += ["--solver", str(_BRIDGE_SOLVER), "-S", f"harness={args.harness}"]
+        if args.difficulty:
+            cmd += ["-T", f"difficulty={args.difficulty}"]
         if args.grader:
             cmd += ["--model-role", f"grader={args.grader}"]
         if args.log_dir:
@@ -67,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model", required=True, help="e.g. anthropic/claude-opus-4-8")
     r.add_argument("--grader", help="grader model role, e.g. anthropic/claude-opus-4-8")
     r.add_argument("--axes", nargs="*", choices=_AXES, help="default: all axes")
+    r.add_argument("--difficulty", help="filter tier(s): easy|medium|hard|stretch (comma-list ok)")
     r.add_argument("--log-dir", help="Inspect log dir (default: ./logs)")
     r.add_argument("passthrough", nargs="*", help="extra args forwarded to inspect eval")
     r.set_defaults(func=_run)

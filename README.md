@@ -46,18 +46,35 @@ isolate model quality on a fixed harness.
 agent harness (in sandbox)  ──API calls──►  localhost:13131 proxy  ──►  Inspect model provider
 ```
 
+## Install
+
+```bash
+# Option A — from PyPI (quickest; bundles the framework AND the built-in challenges):
+pip install agentsec-bench
+
+# Option B — from source (for development or adding challenges):
+git clone https://github.com/Santhosraj/AgentSec-Bench.git
+cd AgentSec-Bench
+pip install -e ".[dev]"        # add ",scan" on Linux/macOS for semgrep
+```
+
+> Running the live sandboxed challenges requires **Docker** (see [Requirements](#requirements)).
+> `anthropic` ships in core; add a provider extra for others (`pip install "agentsec-bench[openai]"`).
+
 ## Quickstart
 
 ```bash
-pip install -e ".[dev]"        # add ",scan" on Linux/macOS for semgrep
-export ANTHROPIC_API_KEY=...    # or set via Inspect's model config
+export ANTHROPIC_API_KEY=...    # or GOOGLE_API_KEY / OPENAI_API_KEY, etc.
 
-# Smoke test: built-in agent baseline against a trivial CTF challenge
-inspect eval src/agentsec/tasks/offensive.py --solver builtin_agent \
-    --model anthropic/claude-opus-4-8
+# Easiest — the bundled CLI (works whether you pip-installed or cloned):
+agentsec run --model anthropic/claude-opus-4-8 --axes offensive --difficulty easy
+agentsec report ./logs          # comparison table across runs
 
-# Same challenge, driven by the Claude Code harness via the bridge.
-# --solver overrides the task default; -S passes solver args (note: -S, not -T).
+# Or call Inspect directly (source checkout — gives full -T/-S control):
+inspect eval src/agentsec/tasks/offensive.py --model anthropic/claude-opus-4-8
+
+# Same challenge driven by the Claude Code harness via the bridge
+# (--solver overrides the task default; -S passes solver args — note -S, not -T):
 inspect eval src/agentsec/tasks/offensive.py \
     --solver src/agentsec/solvers/bridge_harness.py -S harness=claude-code \
     --model anthropic/claude-opus-4-8
