@@ -3,7 +3,6 @@
 > A security benchmark for LLM agents & harnesses. *(Python package: `agentsec`.)*
 
 [![CI](https://github.com/Santhosraj/AgentSec-Bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Santhosraj/AgentSec-Bench/actions/workflows/ci.yml)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Santhosraj/AgentSec-Bench)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **AgentSec-Bench** measures how well **LLM agents and their harnesses** perform on **security**
