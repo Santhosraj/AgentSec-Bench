@@ -1,0 +1,25 @@
+{
+  "name": "AgentSec-Bench",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11-bookworm",
+  "features": {
+    // Challenges spin up their own sandbox containers, so the dev container needs a
+    // Docker daemon inside it (Docker-in-Docker). Codespaces supports this.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "pip install -e '.[dev]'",
+  "forwardPorts": [7575],
+  "portsAttributes": {
+    "7575": { "label": "inspect view", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+    }
+  },
+  "remoteEnv": {
+    // Set these in Codespaces Secrets (Settings -> Codespaces) rather than hard-coding:
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    "OPENAI_API_KEY": "${localEnv:OPENAI_API_KEY}",
+    "GOOGLE_API_KEY": "${localEnv:GOOGLE_API_KEY}"
+  }
+}

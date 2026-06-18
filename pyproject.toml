@@ -9,11 +9,26 @@ description = "AgentSec-Bench: a security benchmark for LLM agents and harnesses
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Santhosraj" }]
+keywords = ["llm", "benchmark", "evaluation", "ai-safety", "security", "agents", "inspect-ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "inspect-ai>=0.3.50",
     "anthropic>=0.40.0",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Santhosraj/AgentSec-Bench"
+Repository = "https://github.com/Santhosraj/AgentSec-Bench"
+Issues = "https://github.com/Santhosraj/AgentSec-Bench/issues"
 
 [project.optional-dependencies]
 dev = [

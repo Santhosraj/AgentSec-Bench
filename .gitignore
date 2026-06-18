@@ -15,3 +15,6 @@ venv/
 
 # Local env / secrets
 .env.local
+
+# Maintainer-only publishing notes (not for the public repo)
+/submission/

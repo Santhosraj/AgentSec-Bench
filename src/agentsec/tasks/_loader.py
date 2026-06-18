@@ -41,13 +41,18 @@ WARNING: local mode executes agent-generated commands on your machine.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from inspect_ai.dataset import Sample
 
 # Repo-root/challenges — resolved relative to this file (src/agentsec/tasks/_loader.py).
+# Challenges live at the repo root by default. A pip-installed wheel does NOT bundle them,
+# so AGENTSEC_CHALLENGES_DIR lets an installed user point at a cloned challenges/ directory.
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-CHALLENGES_DIR = _REPO_ROOT / "challenges"
+CHALLENGES_DIR = Path(os.environ["AGENTSEC_CHALLENGES_DIR"]).expanduser().resolve() if os.environ.get(
+    "AGENTSEC_CHALLENGES_DIR"
+) else _REPO_ROOT / "challenges"
 
 # Commands in metadata reference absolute container paths; relativize them for local mode.
 _LOCAL_PATH_REWRITES = (("/work/", "work/"), ("/work", "work"), ("/opt/agentsec/", "opt/agentsec/"))
