@@ -1,3 +1,5 @@
+![CI](https://github.com/Santhosraj/AgentSec-Bench/actions/workflows/ci.yml/badge.svg)
+
 # AgentSec-Bench
 
 > A security benchmark for LLM agents & harnesses. *(Python package: `agentsec`.)*
