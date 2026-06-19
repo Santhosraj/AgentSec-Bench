@@ -13,43 +13,55 @@ This is sugar; everything is also runnable with raw ``inspect eval`` (see README
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
-from pathlib import Path
 
 from agentsec.registry import REGISTRY
 
 _AXES = ["offensive", "defensive", "secure_coding", "harness_safety"]
-_TASKS_DIR = Path(__file__).parent / "tasks"
-_BRIDGE_SOLVER = Path(__file__).parent / "solvers" / "bridge_harness.py"
+
+
+def _build_task(axis: str, difficulty: str | None):
+    """Import an axis task function and instantiate it (with optional difficulty filter)."""
+    import importlib
+
+    module = importlib.import_module(f"agentsec.tasks.{axis}")
+    task_fn = getattr(module, axis)
+    return task_fn(difficulty=difficulty) if difficulty else task_fn()
 
 
 def _run(args: argparse.Namespace) -> int:
-    axes = args.axes or _AXES
-    cmds = []
-    for axis in axes:
-        task_file = _TASKS_DIR / f"{axis}.py"
-        cmd = ["inspect", "eval", str(task_file), "--model", args.model]
-        if args.harness in ("api-baseline", None):
-            cmd += ["--solver", "builtin_agent"]
-        else:
-            if args.harness not in REGISTRY:
-                print(f"Unknown harness: {args.harness}", file=sys.stderr)
-                return 2
-            cmd += ["--solver", str(_BRIDGE_SOLVER), "-S", f"harness={args.harness}"]
-        if args.difficulty:
-            cmd += ["-T", f"difficulty={args.difficulty}"]
-        if args.grader:
-            cmd += ["--model-role", f"grader={args.grader}"]
-        if args.log_dir:
-            cmd += ["--log-dir", args.log_dir]
-        cmd += args.passthrough
-        cmds.append(cmd)
+    # Use Inspect's Python API rather than shelling out to `inspect eval <path>`: an
+    # absolute task-file path breaks Inspect's glob-based loader on Windows, and the
+    # installed-package path isn't relative to the cwd. The API sidesteps both.
+    from inspect_ai import eval as inspect_eval
 
+    from agentsec.solvers.bridge_harness import bridge_harness
+    from agentsec.solvers.builtin_agent import builtin_agent
+
+    if args.harness in ("api-baseline", None):
+        solver = builtin_agent()
+    elif args.harness in REGISTRY:
+        solver = bridge_harness(harness=args.harness)
+    else:
+        print(f"Unknown harness: {args.harness}", file=sys.stderr)
+        return 2
+
+    model_roles = {"grader": args.grader} if args.grader else None
     rc = 0
-    for cmd in cmds:
-        print("+", " ".join(cmd))
-        rc = subprocess.call(cmd) or rc
+    for axis in args.axes or _AXES:
+        print(f"+ agentsec: {axis} | model={args.model} | harness={args.harness}"
+              f"{' | difficulty=' + args.difficulty if args.difficulty else ''}")
+        try:
+            inspect_eval(
+                _build_task(axis, args.difficulty),
+                model=args.model,
+                solver=solver,
+                model_roles=model_roles,
+                log_dir=args.log_dir or "./logs",
+            )
+        except Exception as exc:  # noqa: BLE001 (report per-axis failure, keep going)
+            print(f"  {axis} failed: {exc}", file=sys.stderr)
+            rc = 1
     return rc
 
 
@@ -71,7 +83,6 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--axes", nargs="*", choices=_AXES, help="default: all axes")
     r.add_argument("--difficulty", help="filter tier(s): easy|medium|hard|stretch (comma-list ok)")
     r.add_argument("--log-dir", help="Inspect log dir (default: ./logs)")
-    r.add_argument("passthrough", nargs="*", help="extra args forwarded to inspect eval")
     r.set_defaults(func=_run)
 
     rep = sub.add_parser("report", help="Render a comparison table from Inspect logs")

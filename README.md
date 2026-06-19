@@ -99,7 +99,7 @@ unchanged:
 inspect eval src/agentsec/tasks/offensive.py --solver builtin_agent --model openai/gpt-4o
 inspect eval src/agentsec/tasks/defensive.py --solver builtin_agent \
     --model google/gemini-2.5-pro --model-role grader=openai/gpt-4o
-# Local models work too: --model ollama/llama3.1  or  --model vllm/<model>
+# Local models work too: --model ollama/<model>  or  --model vllm/<model>
 ```
 
 Because the **agent bridge** decouples a harness's API dialect from the backing model, you
@@ -134,21 +134,16 @@ emit *structured* tool calls. Two tiers:
 `tool_use_failed` and no API quotas.
 
 ```bash
-# 1. Install Ollama (https://ollama.com/download)
-
-# 2. Pull a tool-capable model. On CPU, prefer a smaller model for the multi-step agent loop:
-ollama pull qwen2.5-coder:3b               # ~1.9 GB, decent tools, CPU-friendly
-#   (qwen2.5-coder:7b is stronger but ~2-3x slower on CPU and needs ~8 GB RAM)
-
-# 3. Run (--max-connections 1 keeps a local model from being flooded with parallel requests):
+# Install Ollama (https://ollama.com/download) and pull a tool-capable model, then:
 inspect eval src/agentsec/tasks/offensive.py -T difficulty=easy \
-    --model ollama/qwen2.5-coder:3b --max-connections 1 --display plain
+    --model ollama/<model> --max-connections 1 --display plain
 ```
 
-Notes for local models: inference is **CPU-bound without a GPU**, so each agent step takes
-seconds and a hard challenge can run several minutes — cap it with `--message-limit 30`.
-Small (3B) models legitimately score low on the hard/stretch tiers; that's a capability
-result, not a bug.
+Notes for local models: choose a model that supports **tool calling** (the agent loop
+depends on it). Inference is **CPU-bound without a GPU**, so each agent step takes seconds
+and a hard challenge can run several minutes — cap it with `--message-limit 30`. A model
+that can't reliably emit structured tool calls will score near zero — that's a
+model-capability limit, not a benchmark bug.
 
 The **grader** role does no tool-calling, so any open model is fine there — pair a native
 agent model with an open-weight grader:
@@ -170,7 +165,7 @@ Inspect's `mockllm` to run with **no Docker and no API key at all**:
 inspect eval src/agentsec/tasks/secure_coding.py -T sandbox_type=local \
     --model mockllm/model --display plain
 # ... or with a real local model:
-inspect eval src/agentsec/tasks/defensive.py -T sandbox_type=local --model ollama/llama3.1
+inspect eval src/agentsec/tasks/defensive.py -T sandbox_type=local --model ollama/<model>
 ```
 
 > ⚠️ Local mode runs agent-generated commands **on your machine** — it's a smoke-test
@@ -182,9 +177,9 @@ inspect eval src/agentsec/tasks/defensive.py -T sandbox_type=local --model ollam
 
 - Python ≥ 3.11
 - **Docker** (Docker Desktop on Windows/macOS) running locally for real runs — every task
-  provisions its target(s) in a sandbox. (See the local smoke-test above to try the pipeline
-  without it.) Architected to scale to Kubernetes later (`eval.yaml`/`compose.yaml` are kept
-  k8s-compatible).
+  provisions its target(s) in a sandbox via its `compose.yaml`. (See the local smoke-test
+  above to try the pipeline without Docker.) Inspect also supports a Kubernetes sandbox
+  provider if you later need to scale out.
 
 ## Layout
 
@@ -194,7 +189,7 @@ src/agentsec/
   solvers/      builtin_agent (raw API baseline) + bridge_harness (external CLIs)
   scorers/      flag, test_suite, static_scan, judge, composite (hybrid)
   registry.py   harness registry (cmd, env, image) for -S harness=<name>
-  cli.py        config presets over `inspect eval`
+  cli.py        the `agentsec run` / `agentsec report` CLI (uses Inspect's Python API)
   challenges/   data: one subdir per task instance (challenge.json + compose.yaml + assets)
                 (bundled in the wheel; override location with AGENTSEC_CHALLENGES_DIR)
 tests/          pytest: scorer unit tests + judge calibration
