@@ -45,6 +45,7 @@ isolate model quality on a fixed harness.
 ```
 agent harness (in sandbox)  ──API calls──►  localhost:13131 proxy  ──►  Inspect model provider
 ```
+# Leaderboard (Coming soon)
 
 ## Install
 
